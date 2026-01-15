@@ -1,3 +1,4 @@
+{{-- resources/views/layouts/app.blade.php --}}
 <!DOCTYPE html>
 <html lang="id">
 
@@ -7,19 +8,58 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'E-MAA V.3.0')</title>
 
+    {{-- Google Fonts --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    {{-- Bootstrap & Icons --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
+        /* ===== CSS CUSTOM PROPERTIES ===== */
         :root {
-            --primary-color: #0053C5;
-            --primary-dark: #003d93;
-            --secondary-color: #FECE00;
-            --success-color: #00b060;
+            --primary-50: #eff6ff;
+            --primary-100: #dbeafe;
+            --primary-200: #bfdbfe;
+            --primary-300: #93c5fd;
+            --primary-400: #60a5fa;
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            --primary-800: #1e40af;
+            --primary-900: #1e3a8a;
+
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+
+            --success-500: #22c55e;
+            --warning-500: #f59e0b;
+            --danger-500: #ef4444;
+
             --sidebar-width: 280px;
             --sidebar-collapsed: 80px;
-            --topbar-height: 70px;
+            --topbar-height: 64px;
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --radius-sm: 6px;
+            --radius: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
         }
 
         * {
@@ -29,9 +69,31 @@
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
             min-height: 100vh;
+            color: var(--gray-800);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
         }
 
         /* ===== SIDEBAR ===== */
@@ -41,396 +103,452 @@
             left: 0;
             height: 100vh;
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-            box-shadow: 4px 0 20px rgba(0, 83, 197, 0.15);
+            background: white;
+            border-right: 1px solid var(--gray-200);
             transition: var(--transition);
             z-index: 1000;
-            overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         .sidebar.collapsed {
             width: var(--sidebar-collapsed);
         }
 
+        .sidebar.collapsed .sidebar-logo-text,
+        .sidebar.collapsed .menu-text,
+        .sidebar.collapsed .submenu-text,
+        .sidebar.collapsed .menu-arrow {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .sidebar.collapsed .sidebar-logo {
+            justify-content: center;
+            padding: 0;
+        }
+
+        .sidebar.collapsed .menu-link {
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .sidebar.collapsed .menu-icon {
+            margin: 0;
+        }
+
+        .sidebar.collapsed .submenu {
+            position: absolute;
+            left: var(--sidebar-collapsed);
+            top: 0;
+            width: 220px;
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            padding: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-10px);
+        }
+
+        .sidebar.collapsed .menu-item:hover .submenu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        /* Sidebar Header */
         .sidebar-header {
             height: var(--topbar-height);
-            padding: 0 25px;
+            padding: 0 20px;
             display: flex;
             align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid var(--gray-100);
+            flex-shrink: 0;
         }
 
         .sidebar-logo {
             display: flex;
             align-items: center;
-            gap: 15px;
-            color: white;
+            gap: 12px;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 1.25rem;
-            white-space: nowrap;
             transition: var(--transition);
         }
 
-        .sidebar-logo .logo-icon {
-            width: 45px;
-            height: 45px;
-            background: linear-gradient(135deg, var(--secondary-color), var(--success-color));
-            border-radius: 12px;
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
+            color: white;
+            font-size: 1.1rem;
             flex-shrink: 0;
-            box-shadow: 0 4px 15px rgba(254, 206, 0, 0.3);
         }
 
-        .sidebar.collapsed .sidebar-logo .logo-text {
-            opacity: 0;
-            width: 0;
+        .sidebar-logo-text {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--gray-900);
+            transition: var(--transition);
         }
 
+        .sidebar-logo-text span {
+            color: var(--primary-600);
+        }
+
+        /* Sidebar Menu */
         .sidebar-menu {
-            list-style: none;
-            padding: 20px 15px;
+            flex: 1;
             overflow-y: auto;
-            height: calc(100vh - var(--topbar-height));
+            padding: 16px 12px;
         }
 
-        .sidebar-menu::-webkit-scrollbar {
-            width: 6px;
+        .menu-section {
+            margin-bottom: 24px;
         }
 
-        .sidebar-menu::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
+        .menu-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-400);
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar.collapsed .menu-section-title {
+            text-align: center;
+            padding: 0;
         }
 
         .menu-item {
-            margin-bottom: 8px;
+            position: relative;
+            margin-bottom: 2px;
         }
 
         .menu-link {
             display: flex;
             align-items: center;
-            gap: 15px;
-            padding: 14px 18px;
-            color: rgba(255, 255, 255, 0.85);
+            gap: 12px;
+            padding: 10px 12px;
+            color: var(--gray-600);
             text-decoration: none;
-            border-radius: 12px;
+            border-radius: var(--radius);
             transition: var(--transition);
-            font-weight: 500;
-            position: relative;
-            overflow: hidden;
             cursor: pointer;
-        }
-
-        .menu-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 4px;
-            height: 100%;
-            background: var(--secondary-color);
-            transform: scaleY(0);
-            transition: var(--transition);
+            font-weight: 500;
         }
 
         .menu-link:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            transform: translateX(5px);
-        }
-
-        .menu-link:hover::before {
-            transform: scaleY(1);
+            background: var(--gray-100);
+            color: var(--gray-900);
         }
 
         .menu-link.active {
-            background: rgba(255, 255, 255, 0.15);
-            color: white;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            background: var(--primary-50);
+            color: var(--primary-700);
         }
 
-        .menu-link.active::before {
-            transform: scaleY(1);
+        .menu-link.active .menu-icon {
+            color: var(--primary-600);
         }
 
-        .menu-link i {
-            width: 24px;
-            text-align: center;
-            font-size: 1.2rem;
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
             flex-shrink: 0;
-        }
-
-        /* Dropdown Arrow */
-        .menu-link .dropdown-arrow {
-            margin-left: auto;
-            font-size: 0.8rem;
+            color: var(--gray-500);
             transition: var(--transition);
         }
 
-        .menu-link.expanded .dropdown-arrow {
-            transform: rotate(180deg);
+        .menu-text {
+            flex: 1;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .menu-arrow {
+            font-size: 10px;
+            transition: transform 0.2s ease;
+            color: var(--gray-400);
+        }
+
+        .menu-link.expanded .menu-arrow {
+            transform: rotate(90deg);
         }
 
         /* Submenu */
         .submenu {
-            list-style: none;
-            padding-left: 0;
             max-height: 0;
             overflow: hidden;
             transition: max-height 0.3s ease;
+            padding-left: 20px;
         }
 
         .submenu.show {
             max-height: 500px;
         }
 
-        .submenu-item {
-            margin: 4px 0;
-        }
-
         .submenu-link {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 18px 10px 52px;
-            color: rgba(255, 255, 255, 0.75);
+            gap: 10px;
+            padding: 8px 12px;
+            color: var(--gray-600);
             text-decoration: none;
-            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
             transition: var(--transition);
-            font-size: 0.9rem;
             position: relative;
+            margin: 2px 0;
         }
 
         .submenu-link::before {
             content: '';
-            position: absolute;
-            left: 30px;
-            top: 50%;
-            transform: translateY(-50%);
             width: 6px;
             height: 6px;
-            background: rgba(255, 255, 255, 0.5);
+            background: var(--gray-300);
             border-radius: 50%;
             transition: var(--transition);
         }
 
         .submenu-link:hover {
-            background: rgba(255, 255, 255, 0.08);
-            color: white;
-            padding-left: 56px;
+            background: var(--gray-100);
+            color: var(--gray-900);
         }
 
         .submenu-link:hover::before {
-            background: var(--secondary-color);
-            transform: translateY(-50%) scale(1.3);
+            background: var(--primary-500);
         }
 
         .submenu-link.active {
-            background: rgba(255, 255, 255, 0.12);
-            color: white;
-            font-weight: 600;
+            color: var(--primary-700);
+            background: var(--primary-50);
         }
 
         .submenu-link.active::before {
-            background: var(--secondary-color);
-            transform: translateY(-50%) scale(1.5);
+            background: var(--primary-600);
+            transform: scale(1.3);
         }
 
-        /* Collapsed Sidebar */
-        .sidebar.collapsed .menu-link {
-            justify-content: center;
-            padding: 14px;
+        /* Nested Submenu */
+        .nested-submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding-left: 16px;
         }
 
-        .sidebar.collapsed .menu-link span,
-        .sidebar.collapsed .menu-link .dropdown-arrow {
-            display: none;
+        .nested-submenu.show {
+            max-height: 300px;
         }
 
-        .sidebar.collapsed .submenu {
-            display: none;
+        .submenu-link.has-children .submenu-arrow {
+            margin-left: auto;
+            font-size: 9px;
+            transition: transform 0.2s ease;
         }
 
-        .menu-divider {
-            height: 1px;
-            background: rgba(255, 255, 255, 0.1);
-            margin: 20px 0;
+        .submenu-link.has-children.expanded .submenu-arrow {
+            transform: rotate(90deg);
         }
 
-        /* Mobile Overlay */
-        .sidebar-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 999;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .sidebar-overlay.active {
-            display: block;
-            opacity: 1;
-        }
-
-        /* ===== MAIN CONTENT ===== */
-        .main-content {
-            margin-left: var(--sidebar-width);
-            transition: var(--transition);
-            min-height: 100vh;
-        }
-
-        .main-content.expanded {
-            margin-left: var(--sidebar-collapsed);
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--gray-100);
+            flex-shrink: 0;
         }
 
         /* ===== TOPBAR ===== */
         .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
             height: var(--topbar-height);
             background: white;
-            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid var(--gray-200);
             display: flex;
             align-items: center;
-            padding: 0 30px;
-            position: sticky;
-            top: 0;
+            padding: 0 24px;
+            gap: 16px;
             z-index: 999;
-            border-bottom: 3px solid var(--primary-color);
+            transition: var(--transition);
         }
 
-        .toggle-sidebar {
-            background: linear-gradient(135deg, var(--primary-color), var(--success-color));
-            border: none;
-            width: 45px;
-            height: 45px;
-            border-radius: 12px;
-            color: white;
+        .sidebar.collapsed~.main-wrapper .topbar {
+            left: var(--sidebar-collapsed);
+        }
+
+        .topbar-toggle {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            color: var(--gray-600);
+            border-radius: var(--radius);
             cursor: pointer;
-            transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-right: 20px;
+            transition: var(--transition);
         }
 
-        .toggle-sidebar:hover {
-            transform: scale(1.05);
-            box-shadow: 0 4px 15px rgba(0, 83, 197, 0.3);
+        .topbar-toggle:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-300);
         }
 
-        .breadcrumb-container {
+        .topbar-title {
             flex: 1;
         }
 
-        .page-title {
-            font-size: 1.5rem;
+        .topbar-title h1 {
+            font-size: 1.125rem;
             font-weight: 700;
-            color: var(--primary-color);
+            color: var(--gray-900);
             margin: 0;
         }
 
-        .topbar-right {
+        .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 8px;
         }
 
-        .notification-btn {
+        .topbar-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--gray-500);
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             position: relative;
-            width: 45px;
-            height: 45px;
-            border-radius: 12px;
-            border: 2px solid #e8ecf1;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
             transition: var(--transition);
         }
 
-        .notification-btn:hover {
-            background: #f8f9fa;
-            border-color: var(--primary-color);
+        .topbar-btn:hover {
+            background: var(--gray-100);
+            color: var(--gray-700);
         }
 
-        .notification-badge {
+        .topbar-btn .badge {
             position: absolute;
-            top: -5px;
-            right: -5px;
-            background: #dc3545;
+            top: 6px;
+            right: 6px;
+            width: 18px;
+            height: 18px;
+            background: var(--danger-500);
             color: white;
-            width: 20px;
-            height: 20px;
             border-radius: 50%;
-            font-size: 0.7rem;
+            font-size: 10px;
+            font-weight: 600;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 600;
         }
 
-        .user-menu {
+        .user-dropdown {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 8px 15px;
-            border-radius: 12px;
+            gap: 10px;
+            padding: 6px 12px 6px 6px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            border-radius: var(--radius-lg);
             cursor: pointer;
             transition: var(--transition);
-            border: 2px solid transparent;
         }
 
-        .user-menu:hover {
-            background: #f8f9fa;
-            border-color: var(--primary-color);
+        .user-dropdown:hover {
+            border-color: var(--gray-300);
+            background: var(--gray-50);
         }
 
         .user-avatar {
-            width: 45px;
-            height: 45px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--primary-color), var(--success-color));
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+            color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
             font-weight: 700;
-            font-size: 1.2rem;
+            font-size: 13px;
         }
 
         .user-info {
-            display: flex;
-            flex-direction: column;
+            text-align: left;
         }
 
         .user-name {
             font-weight: 600;
-            color: #2c3e50;
-            font-size: 0.95rem;
+            color: var(--gray-900);
+            font-size: 13px;
             line-height: 1.2;
         }
 
         .user-role {
-            font-size: 0.75rem;
-            color: #95a5a6;
+            font-size: 11px;
+            color: var(--gray-500);
         }
 
-        /* ===== CONTENT AREA ===== */
-        .content-area {
-            padding: 30px;
+        /* ===== MAIN CONTENT ===== */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        .sidebar.collapsed~.main-wrapper {
+            margin-left: var(--sidebar-collapsed);
+        }
+
+        .main-content {
+            padding: calc(var(--topbar-height) + 24px) 24px 24px;
+        }
+
+        /* ===== ALERTS ===== */
+        .alert {
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
         }
 
         /* ===== RESPONSIVE ===== */
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
             .sidebar {
                 transform: translateX(-100%);
             }
@@ -439,255 +557,325 @@
                 transform: translateX(0);
             }
 
-            .main-content {
+            .main-wrapper {
                 margin-left: 0;
+            }
+
+            .topbar {
+                left: 0;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                backdrop-filter: blur(4px);
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-content {
+                padding: calc(var(--topbar-height) + 16px) 16px 16px;
             }
 
             .user-info {
                 display: none;
             }
         }
+
+        /* ===== UTILITY CLASSES ===== */
+        .card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
     </style>
     @stack('styles')
 </head>
 
 <body>
-
-    <!-- Sidebar -->
+    {{-- Sidebar --}}
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <a href="{{ route('dashboard') }}" class="sidebar-logo">
-                <div class="logo-icon">
+                <div class="sidebar-logo-icon">
                     <i class="fas fa-mosque"></i>
                 </div>
-                <span class="logo-text">E-MAA V.3.0</span>
+                <div class="sidebar-logo-text">E-MAA <span>V.3.0</span></div>
             </a>
         </div>
 
-        <ul class="sidebar-menu">
-            <!-- Dashboard -->
-            <li class="menu-item">
-                <a href="{{ route('dashboard') }}" class="menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-            </li>
+        <nav class="sidebar-menu">
+            {{-- Main Menu --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Menu Utama</div>
 
-            <!-- E-Marbot -->
-            <li class="menu-item">
-                <a href="#" class="menu-link">
-                    <i class="fas fa-users"></i>
-                    <span>E-Marbot</span>
-                </a>
-            </li>
-
-            <!-- Front Office -->
-            <li class="menu-item">
-                <div class="menu-link {{ request()->is('surat*') || request()->is('kategori-surat*') || request()->is('asal-surat*') ? 'active' : '' }}" onclick="toggleSubmenu(this)">
-                    <i class="fas fa-building"></i>
-                    <span>Front Office</span>
-                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+                <div class="menu-item">
+                    <a href="{{ route('dashboard') }}" class="menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <span class="menu-icon"><i class="fas fa-home"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
                 </div>
-                <ul class="submenu {{ request()->is('surat*') || request()->is('kategori-surat*') || request()->is('asal-surat*') ? 'show' : '' }}">
-                    <!-- Persuratan Submenu -->
-                    <li class="submenu-item">
-                        <div class="submenu-link" onclick="toggleSubSubmenu(this)" style="cursor: pointer;">
-                            <i class="fas fa-envelope"></i>
-                            <span>Persuratan</span>
-                            <i class="fas fa-chevron-down dropdown-arrow ms-auto" style="font-size: 0.7rem;"></i>
-                        </div>
-                        <ul class="submenu {{ request()->is('surat*') || request()->is('kategori-surat*') || request()->is('asal-surat*') ? 'show' : '' }}" style="padding-left: 20px;">
-                            <li class="submenu-item">
-                                <a href="{{ route('asal-surat.index') }}" class="submenu-link {{ request()->routeIs('asal-surat.*') ? 'active' : '' }}">
-                                    <span>Input Asal Surat</span>
-                                </a>
-                            </li>
-                            <li class="submenu-item">
-                                <a href="{{ route('kategori-surat.index') }}" class="submenu-link {{ request()->routeIs('kategori-surat.*') ? 'active' : '' }}">
-                                    <span>Input Kategori Surat</span>
-                                </a>
-                            </li>
-                            <li class="submenu-item">
-                                <a href="{{ route('surat.index') }}" class="submenu-link {{ request()->routeIs('surat.*') ? 'active' : '' }}">
-                                    <span>Transaksi Persuratan</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </li>
 
-            <!-- Presensi -->
-            <li class="menu-item">
-                <a href="#" class="menu-link">
-                    <i class="fas fa-clock"></i>
-                    <span>Presensi</span>
-                </a>
-            </li>
+                {{-- E-Marbot --}}
+                <div class="menu-item" data-menu="e-marbot">
+                    <div class="menu-link {{ request()->routeIs('marbot.*') ? 'active expanded' : '' }}" onclick="SidebarMenu.toggle('e-marbot')">
+                        <span class="menu-icon"><i class="fas fa-users"></i></span>
+                        <span class="menu-text">E-Marbot</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </div>
+                    <div class="submenu {{ request()->routeIs('marbot.*') ? 'show' : '' }}" id="submenu-e-marbot">
+                        <a href="{{ route('marbot.index') }}" class="submenu-link {{ request()->routeIs('marbot.index') || request()->routeIs('marbot.show') || request()->routeIs('marbot.create') || request()->routeIs('marbot.edit') ? 'active' : '' }}">
+                            <span class="submenu-text">Data Karyawan</span>
+                        </a>
+                        <a href="{{ route('marbot.kategori-jabatan.index') }}" class="submenu-link {{ request()->routeIs('marbot.kategori-jabatan.*') ? 'active' : '' }}">
+                            <span class="submenu-text">Kategori Jabatan</span>
+                        </a>
+                        <a href="{{ route('marbot.kategori-eselon.index') }}" class="submenu-link {{ request()->routeIs('marbot.kategori-eselon.*') ? 'active' : '' }}">
+                            <span class="submenu-text">Kategori Eselon</span>
+                        </a>
+                    </div>
+                </div>
 
-            <div class="menu-divider"></div>
+                {{-- Front Office --}}
+                <div class="menu-item" data-menu="front-office">
+                    <div class="menu-link {{ request()->routeIs('surat.*') || request()->routeIs('kategori-surat.*') || request()->routeIs('asal-surat.*') ? 'active expanded' : '' }}" onclick="SidebarMenu.toggle('front-office')">
+                        <span class="menu-icon"><i class="fas fa-building"></i></span>
+                        <span class="menu-text">Front Office</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </div>
+                    <div class="submenu {{ request()->routeIs('surat.*') || request()->routeIs('kategori-surat.*') || request()->routeIs('asal-surat.*') ? 'show' : '' }}" id="submenu-front-office">
+                        <a href="{{ route('asal-surat.index') }}" class="submenu-link {{ request()->routeIs('asal-surat.*') ? 'active' : '' }}">
+                            <span class="submenu-text">Asal Surat</span>
+                        </a>
+                        <a href="{{ route('kategori-surat.index') }}" class="submenu-link {{ request()->routeIs('kategori-surat.*') ? 'active' : '' }}">
+                            <span class="submenu-text">Kategori Surat</span>
+                        </a>
+                        <a href="{{ route('surat.index') }}" class="submenu-link {{ request()->routeIs('To run code, enable code execution and file creation in Settings > Capabilities.Continue15.04surat.*') ? 'active' : '' }}">
+                            <span class="submenu-text">Transaksi Surat</span>
+                        </a>
+                    </div>
+                </div>
+                {{-- Presensi --}}
+                <div class="menu-item">
+                    <a href="#" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-clock"></i></span>
+                        <span class="menu-text">Presensi</span>
+                    </a>
+                </div>
+            </div>
 
-            <!-- Pengaturan -->
-            <li class="menu-item">
-                <a href="#" class="menu-link">
-                    <i class="fas fa-cog"></i>
-                    <span>Pengaturan</span>
-                </a>
-            </li>
-        </ul>
+            {{-- Settings --}}
+            <div class="menu-section">
+                <div class="menu-section-title">Pengaturan</div>
+
+                <div class="menu-item" data-menu="pengaturan">
+                    <div class="menu-link {{ request()->routeIs('pengaturan.*') ? 'active expanded' : '' }}" onclick="SidebarMenu.toggle('pengaturan')">
+                        <span class="menu-icon"><i class="fas fa-cog"></i></span>
+                        <span class="menu-text">Pengaturan</span>
+                        <i class="fas fa-chevron-right menu-arrow"></i>
+                    </div>
+                    <div class="submenu {{ request()->routeIs('pengaturan.*') ? 'show' : '' }}" id="submenu-pengaturan">
+                        <a href="{{ route('pengaturan.activity-logs.index') }}" class="submenu-link {{ request()->routeIs('pengaturan.activity-logs.*') ? 'active' : '' }}">
+                            <span class="submenu-text">Activity Logs</span>
+                        </a>
+                        <a href="{{ route('pengaturan.backup.index') }}" class="submenu-link {{ request()->routeIs('pengaturan.backup.*') ? 'active' : '' }}">
+                            <span class="submenu-text">Backup</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
     </aside>
 
-    <!-- Sidebar Overlay -->
+    {{-- Sidebar Overlay --}}
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- Main Content -->
-    <main class="main-content" id="mainContent">
-        <!-- Topbar -->
-        <nav class="topbar">
-            <button class="toggle-sidebar" id="toggleSidebar">
+    {{-- Main Wrapper --}}
+    <div class="main-wrapper">
+        {{-- Topbar --}}
+        <header class="topbar">
+            <button class="topbar-toggle" id="toggleSidebar">
                 <i class="fas fa-bars"></i>
             </button>
 
-            <div class="breadcrumb-container">
-                <h1 class="page-title">@yield('page-title', 'Dashboard')</h1>
+            <div class="topbar-title">
+                <h1>@yield('page-title', 'Dashboard')</h1>
             </div>
 
-            <div class="topbar-right">
-                <button class="notification-btn">
+            <div class="topbar-actions">
+                <button class="topbar-btn">
                     <i class="fas fa-bell"></i>
-                    <span class="notification-badge">3</span>
+                    <span class="badge">3</span>
                 </button>
 
                 <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown">
+                    <div class="user-dropdown" data-bs-toggle="dropdown">
                         <div class="user-avatar">
                             {{ strtoupper(substr(Auth::user()->nama_user, 0, 1)) }}
                         </div>
                         <div class="user-info">
-                            <span class="user-name">{{ Auth::user()->nama_user }}</span>
-                            <span class="user-role">{{ Auth::user()->level == 1 ? 'Admin' : 'User' }}</span>
+                            <div class="user-name">{{ Auth::user()->nama_user }}</div>
+                            <div class="user-role">{{ Auth::user()->level == 1 ? 'Administrator' : 'User' }}</div>
                         </div>
-                        <i class="fas fa-chevron-down" style="font-size: 0.8rem; color: #95a5a6;"></i>
+                        <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--gray-400);"></i>
                     </div>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius: 12px;">
-                        <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i> Profile</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Pengaturan</a></li>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius: 12px; margin-top: 8px;">
+                        <li><a class="dropdown-item py-2" href="#"><i class="fas fa-user me-2 text-muted"></i> Profil Saya</a></li>
+                        <li><a class="dropdown-item py-2" href="#"><i class="fas fa-cog me-2 text-muted"></i> Pengaturan</a></li>
                         <li>
-                            <hr class="dropdown-divider">
+                            <hr class="dropdown-divider my-2">
                         </li>
                         <li>
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
-                                <button type="submit" class="dropdown-item text-danger">
-                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                <button type="submit" class="dropdown-item py-2 text-danger">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Keluar
                                 </button>
                             </form>
                         </li>
                     </ul>
                 </div>
             </div>
-        </nav>
+        </header>
 
-        <!-- Content Area -->
-        <div class="content-area">
+        {{-- Main Content --}}
+        <main class="main-content">
             @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-check-circle"></i>
+                <span>{{ session('success') }}</span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             @endif
 
             @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-circle me-2"></i> {{ session('error') }}
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>{{ session('error') }}</span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             @endif
 
             @if($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fas fa-exclamation-triangle me-2"></i>
-                <ul class="mb-0">
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
                     @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
+                    <div>{{ $error }}</div>
                     @endforeach
-                </ul>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
             @endif
 
             @yield('content')
-        </div>
-    </main>
+        </main>
+    </div>
 
+    {{-- Scripts --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        const sidebar = document.getElementById('sidebar');
-        const mainContent = document.getElementById('mainContent');
-        const toggleBtn = document.getElementById('toggleSidebar');
-        const overlay = document.getElementById('sidebarOverlay');
+        // ===== SIDEBAR MENU MODULE =====
+        const SidebarMenu = (function() {
+            'use strict';
 
-        toggleBtn.addEventListener('click', () => {
-            if (window.innerWidth > 768) {
-                sidebar.classList.toggle('collapsed');
-                mainContent.classList.toggle('expanded');
-                localStorage.setItem('sidebarState', sidebar.classList.contains('collapsed'));
-            } else {
-                sidebar.classList.toggle('mobile-open');
-                overlay.classList.toggle('active');
+            const sidebar = document.getElementById('sidebar');
+            const mainWrapper = document.querySelector('.main-wrapper');
+            const toggleBtn = document.getElementById('toggleSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            function init() {
+                // Toggle sidebar
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', toggleSidebar);
+                }
+
+                // Close on overlay click
+                if (overlay) {
+                    overlay.addEventListener('click', closeMobileSidebar);
+                }
+
+                // Restore state
+                restoreState();
+
+                // Handle resize
+                window.addEventListener('resize', handleResize);
             }
-        });
 
-        overlay.addEventListener('click', () => {
-            sidebar.classList.remove('mobile-open');
-            overlay.classList.remove('active');
-        });
-
-        // Restore sidebar state
-        if (window.innerWidth > 768) {
-            const collapsed = localStorage.getItem('sidebarState') === 'true';
-            if (collapsed) {
-                sidebar.classList.add('collapsed');
-                mainContent.classList.add('expanded');
+            function toggleSidebar() {
+                if (window.innerWidth > 1024) {
+                    sidebar.classList.toggle('collapsed');
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                } else {
+                    sidebar.classList.toggle('mobile-open');
+                    overlay.classList.toggle('active');
+                }
             }
-        }
 
-        // Handle resize
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > 768) {
+            function closeMobileSidebar() {
                 sidebar.classList.remove('mobile-open');
                 overlay.classList.remove('active');
             }
-        });
 
-        // Toggle submenu
-        function toggleSubmenu(element) {
-            const submenu = element.nextElementSibling;
-            const arrow = element.querySelector('.dropdown-arrow');
-
-            element.classList.toggle('expanded');
-            submenu.classList.toggle('show');
-        }
-
-        // Toggle sub-submenu
-        function toggleSubSubmenu(element) {
-            const submenu = element.nextElementSibling;
-            const arrow = element.querySelector('.dropdown-arrow');
-
-            if (submenu) {
-                submenu.classList.toggle('show');
-                if (arrow) {
-                    arrow.style.transform = submenu.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
+            function restoreState() {
+                if (window.innerWidth > 1024) {
+                    const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+                    if (isCollapsed) {
+                        sidebar.classList.add('collapsed');
+                    }
                 }
             }
-        }
 
-        // Auto hide alerts
+            function handleResize() {
+                if (window.innerWidth > 1024) {
+                    sidebar.classList.remove('mobile-open');
+                    overlay.classList.remove('active');
+                }
+            }
+
+            function toggle(menuId) {
+                const submenu = document.getElementById('submenu-' + menuId);
+                const menuLink = submenu.previousElementSibling;
+                const isOpen = submenu.classList.contains('show');
+
+                // Close other menus at same level
+                document.querySelectorAll('.submenu.show').forEach(openSubmenu => {
+                    if (openSubmenu.id !== 'submenu-' + menuId && !openSubmenu.contains(submenu) && !submenu.contains(openSubmenu)) {
+                        openSubmenu.classList.remove('show');
+                        openSubmenu.previousElementSibling.classList.remove('expanded');
+                    }
+                });
+
+                // Toggle current
+                submenu.classList.toggle('show');
+                menuLink.classList.toggle('expanded');
+            }
+
+            // Initialize on DOM ready
+            document.addEventListener('DOMContentLoaded', init);
+
+            return {
+                toggle: toggle
+            };
+        })();
+
+        // Auto-hide alerts
         setTimeout(() => {
-            const alerts = document.querySelectorAll('.alert');
-            alerts.forEach(alert => {
-                const bsAlert = new bootstrap.Alert(alert);
+            document.querySelectorAll('.alert').forEach(alert => {
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
                 bsAlert.close();
             });
         }, 5000);

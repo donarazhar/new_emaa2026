@@ -2,344 +2,729 @@
 
 @section('title', 'Tambah Surat - E-MAA V.3.0')
 
-@section('content')
+@section('page-title', 'Tambah Surat Baru')
+
+@push('styles')
 <style>
-    .page-header {
-        margin-bottom: 30px;
+    /* ===== BREADCRUMB ===== */
+    .page-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 20px;
+        font-size: 0.8125rem;
     }
 
-    .page-title h1 {
-        font-size: 1.8rem;
+    .breadcrumb-link {
+        color: var(--gray-500);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .breadcrumb-link:hover {
+        color: var(--primary-600);
+    }
+
+    .breadcrumb-separator {
+        color: var(--gray-400);
+    }
+
+    .breadcrumb-current {
+        color: var(--gray-700);
+        font-weight: 600;
+    }
+
+    /* ===== FORM CARD ===== */
+    .form-card {
+        background: white;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
+    }
+
+    .form-card-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1rem;
         font-weight: 700;
-        color: #333;
+        color: var(--gray-900);
         margin: 0;
+    }
+
+    .form-card-title .icon-wrapper {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+
+    .form-card-body {
+        padding: 24px;
+    }
+
+    /* ===== SECTION STYLES ===== */
+    .form-section {
+        margin-bottom: 28px;
+    }
+
+    .form-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-header {
         display: flex;
         align-items: center;
         gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--gray-100);
     }
 
-    .breadcrumb-custom {
-        background: none;
-        padding: 0;
-        margin: 10px 0 0 0;
+    .section-icon {
+        width: 32px;
+        height: 32px;
+        background: var(--primary-50);
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-600);
+        font-size: 0.875rem;
     }
 
-    .breadcrumb-custom .breadcrumb-item {
-        font-size: 0.9rem;
-    }
-
-    .breadcrumb-custom .breadcrumb-item a {
-        color: #0053C5;
-        text-decoration: none;
-    }
-
-    .breadcrumb-custom .breadcrumb-item.active {
-        color: #666;
-    }
-
-    .form-card {
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        overflow: hidden;
-    }
-
-    .card-header-custom {
-        padding: 20px 25px;
-        border-bottom: 1px solid #f0f0f0;
-        background: #fafafa;
-    }
-
-    .card-header-custom h5 {
+    .section-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--gray-800);
         margin: 0;
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #333;
     }
 
-    .card-body-custom {
-        padding: 30px 25px;
-    }
-
+    /* ===== FORM CONTROLS ===== */
     .form-group {
-        margin-bottom: 25px;
+        margin-bottom: 20px;
     }
 
     .form-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8125rem;
         font-weight: 600;
-        color: #333;
+        color: var(--gray-700);
         margin-bottom: 8px;
-        font-size: 0.95rem;
     }
 
-    .required {
-        color: #dc3545;
-        margin-left: 3px;
+    .form-label .required {
+        color: var(--danger-500);
+        font-weight: 700;
     }
 
-    .form-control-modern,
-    .form-select-modern {
-        border: 2px solid #e0e0e0;
-        border-radius: 8px;
-        padding: 12px 15px;
-        font-size: 0.95rem;
-        transition: all 0.3s;
+    .form-control,
+    .form-select {
+        width: 100%;
+        padding: 10px 14px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--gray-800);
+        background: white;
+        border: 1.5px solid var(--gray-200);
+        border-radius: var(--radius);
+        transition: var(--transition);
     }
 
-    .form-control-modern:focus,
-    .form-select-modern:focus {
-        border-color: #0053C5;
-        box-shadow: 0 0 0 3px rgba(0, 83, 197, 0.1);
+    .form-control:hover,
+    .form-select:hover {
+        border-color: var(--gray-300);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
         outline: none;
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
     }
 
-    .form-control-modern.is-invalid,
-    .form-select-modern.is-invalid {
-        border-color: #dc3545;
+    .form-control::placeholder {
+        color: var(--gray-400);
+        font-weight: 400;
+    }
+
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+        border-color: var(--danger-500);
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
     }
 
     .invalid-feedback {
         display: block;
-        margin-top: 8px;
-        font-size: 0.85rem;
-        color: #dc3545;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--danger-500);
+        margin-top: 6px;
     }
 
-    textarea.form-control-modern {
-        min-height: 120px;
-        resize: vertical;
-    }
-
-    .form-footer {
+    .form-hint {
         display: flex;
-        gap: 10px;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-top: 6px;
+    }
+
+    .form-hint i {
+        font-size: 0.625rem;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    /* ===== INPUT WITH ICON ===== */
+    .input-with-icon {
+        position: relative;
+    }
+
+    .input-with-icon .form-control,
+    .input-with-icon .form-select {
+        padding-left: 42px;
+    }
+
+    .input-with-icon .input-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        font-size: 0.875rem;
+        pointer-events: none;
+    }
+
+    .input-with-icon.textarea-icon .input-icon {
+        top: 20px;
+        transform: none;
+    }
+
+    /* ===== CUSTOM SELECT ===== */
+    .form-select {
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 12px center;
+        background-repeat: no-repeat;
+        background-size: 16px;
+        padding-right: 40px;
+    }
+
+    /* ===== STATUS CARDS ===== */
+    .status-options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .status-option {
+        position: relative;
+    }
+
+    .status-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .status-option label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 12px;
+        background: var(--gray-50);
+        border: 2px solid var(--gray-200);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: var(--transition);
+        text-align: center;
+    }
+
+    .status-option label:hover {
+        border-color: var(--gray-300);
+        background: white;
+    }
+
+    .status-option input[type="radio"]:checked+label {
+        border-color: var(--primary-500);
+        background: var(--primary-50);
+    }
+
+    .status-option .status-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .status-option.pending .status-icon {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .status-option.process .status-icon {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    .status-option.done .status-icon {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .status-option .status-text {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+
+    /* ===== FORM ACTIONS ===== */
+    .form-actions {
+        display: flex;
+        align-items: center;
         justify-content: flex-end;
-        padding-top: 20px;
-        border-top: 1px solid #f0f0f0;
-        margin-top: 10px;
+        gap: 12px;
+        padding-top: 24px;
+        border-top: 1px solid var(--gray-100);
+        margin-top: 8px;
     }
 
-    .btn-submit {
-        padding: 12px 30px;
-        background: linear-gradient(135deg, #0053C5 0%, #00b060 100%);
-        border: none;
-        border-radius: 8px;
-        color: white;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s;
+    .btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
-    }
-
-    .btn-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0, 83, 197, 0.3);
-    }
-
-    .btn-cancel {
-        padding: 12px 30px;
-        background: #6c757d;
-        border: none;
-        border-radius: 8px;
-        color: white;
+        padding: 10px 20px;
+        font-size: 0.875rem;
         font-weight: 600;
+        border-radius: var(--radius);
+        border: none;
         cursor: pointer;
-        transition: all 0.3s;
+        transition: var(--transition);
         text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
     }
 
-    .btn-cancel:hover {
-        background: #5a6268;
+    .btn-secondary {
+        background: var(--gray-100);
+        color: var(--gray-700);
+        border: 1px solid var(--gray-200);
+    }
+
+    .btn-secondary:hover {
+        background: var(--gray-200);
+        color: var(--gray-800);
+        transform: translateY(-1px);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
         color: white;
-        transform: translateY(-2px);
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        transform: translateY(-1px);
+    }
+
+    .btn-back {
+        background: transparent;
+        color: var(--gray-600);
+        padding: 8px 16px;
+        font-size: 0.8125rem;
+    }
+
+    .btn-back:hover {
+        background: var(--gray-100);
+        color: var(--gray-800);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .form-card-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .status-options {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
     }
 </style>
+@endpush
 
-<div class="page-header">
-    <div class="page-title">
-        <h1>
-            <i class="fas fa-plus-circle"></i>
-            Tambah Surat
-        </h1>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb breadcrumb-custom">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('surat.index') }}">Transaksi Surat</a></li>
-                <li class="breadcrumb-item active">Tambah</li>
-            </ol>
-        </nav>
-    </div>
+@section('content')
+{{-- Breadcrumb --}}
+<div class="page-breadcrumb">
+    <a href="{{ route('dashboard') }}" class="breadcrumb-link">
+        <i class="fas fa-home"></i>
+    </a>
+    <span class="breadcrumb-separator">/</span>
+    <a href="{{ route('surat.index') }}" class="breadcrumb-link">Transaksi Surat</a>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-current">Tambah Surat</span>
 </div>
 
+{{-- Form Card --}}
 <div class="form-card">
-    <div class="card-header-custom">
-        <h5><i class="fas fa-edit me-2"></i> Form Tambah Surat</h5>
+    {{-- Header --}}
+    <div class="form-card-header">
+        <h1 class="form-card-title">
+            <div class="icon-wrapper">
+                <i class="fas fa-plus"></i>
+            </div>
+            <span>Form Tambah Surat Baru</span>
+        </h1>
+        <a href="{{ route('surat.index') }}" class="btn btn-back">
+            <i class="fas fa-arrow-left"></i>
+            <span>Kembali</span>
+        </a>
     </div>
-    <div class="card-body-custom">
-        <form action="{{ route('surat.store') }}" method="POST">
+
+    {{-- Body --}}
+    <div class="form-card-body">
+        <form action="{{ route('surat.store') }}" method="POST" id="formSurat">
             @csrf
 
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label class="form-label">
-                            No. Surat
-                            <span class="required">*</span>
-                        </label>
+            {{-- Section: Informasi Surat --}}
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <h2 class="section-title">Informasi Surat</h2>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">
+                                No. Surat
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-hashtag input-icon"></i>
+                                <input type="text"
+                                    name="no_transaksisurat"
+                                    class="form-control @error('no_transaksisurat') is-invalid @enderror"
+                                    value="{{ old('no_transaksisurat') }}"
+                                    placeholder="Contoh: 001/MAA/I/2026"
+                                    required>
+                            </div>
+                            @error('no_transaksisurat')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i>
+                                Nomor surat sesuai format instansi
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Tanggal Masuk
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-calendar-alt input-icon"></i>
+                                <input type="date"
+                                    name="tgl_masuksurat"
+                                    class="form-control @error('tgl_masuksurat') is-invalid @enderror"
+                                    value="{{ old('tgl_masuksurat', date('Y-m-d')) }}"
+                                    required>
+                            </div>
+                            @error('tgl_masuksurat')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i>
+                                Tanggal surat diterima
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Perihal
+                        <span class="required">*</span>
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-align-left input-icon"></i>
                         <input type="text"
-                            name="no_transaksisurat"
-                            class="form-control form-control-modern @error('no_transaksisurat') is-invalid @enderror"
-                            value="{{ old('no_transaksisurat') }}"
-                            placeholder="Contoh: 001/MAA/I/2026"
+                            name="perihal"
+                            class="form-control @error('perihal') is-invalid @enderror"
+                            value="{{ old('perihal') }}"
+                            placeholder="Masukkan perihal/tujuan surat"
                             required>
-                        @error('no_transaksisurat')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
                     </div>
+                    @error('perihal')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label class="form-label">
-                            Tanggal Masuk
-                            <span class="required">*</span>
-                        </label>
-                        <input type="date"
-                            name="tgl_masuksurat"
-                            class="form-control form-control-modern @error('tgl_masuksurat') is-invalid @enderror"
-                            value="{{ old('tgl_masuksurat', date('Y-m-d')) }}"
+                <div class="form-group">
+                    <label class="form-label">
+                        Dari / Pengirim
+                        <span class="required">*</span>
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text"
+                            name="suratdari"
+                            class="form-control @error('suratdari') is-invalid @enderror"
+                            value="{{ old('suratdari') }}"
+                            placeholder="Nama pengirim atau instansi"
                             required>
-                        @error('tgl_masuksurat')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
                     </div>
+                    @error('suratdari')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
             </div>
 
-            <div class="form-group">
-                <label class="form-label">
-                    Perihal
-                    <span class="required">*</span>
-                </label>
-                <input type="text"
-                    name="perihal"
-                    class="form-control form-control-modern @error('perihal') is-invalid @enderror"
-                    value="{{ old('perihal') }}"
-                    placeholder="Masukkan perihal surat"
-                    required>
-                @error('perihal')
-                <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">
-                    Dari
-                    <span class="required">*</span>
-                </label>
-                <input type="text"
-                    name="suratdari"
-                    class="form-control form-control-modern @error('suratdari') is-invalid @enderror"
-                    value="{{ old('suratdari') }}"
-                    placeholder="Nama pengirim/instansi"
-                    required>
-                @error('suratdari')
-                <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label class="form-label">
-                            Kategori
-                            <span class="required">*</span>
-                        </label>
-                        <select name="id_kategori"
-                            class="form-select form-select-modern @error('id_kategori') is-invalid @enderror"
-                            required>
-                            <option value="">-- Pilih Kategori --</option>
-                            @foreach($kategoris as $kategori)
-                            <option value="{{ $kategori->id_kategori }}"
-                                {{ old('id_kategori') == $kategori->id_kategori ? 'selected' : '' }}>
-                                {{ $kategori->nama_kategori }}
-                            </option>
-                            @endforeach
-                        </select>
-                        @error('id_kategori')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+            {{-- Section: Klasifikasi --}}
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-tags"></i>
                     </div>
+                    <h2 class="section-title">Klasifikasi Surat</h2>
                 </div>
 
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label class="form-label">
-                            Asal Surat
-                            <span class="required">*</span>
-                        </label>
-                        <select name="id_asalsurat"
-                            class="form-select form-select-modern @error('id_asalsurat') is-invalid @enderror"
-                            required>
-                            <option value="">-- Pilih Asal Surat --</option>
-                            @foreach($asalSurats as $asal)
-                            <option value="{{ $asal->id_asalsurat }}"
-                                {{ old('id_asalsurat') == $asal->id_asalsurat ? 'selected' : '' }}>
-                                {{ $asal->nama_asalsurat }}
-                            </option>
-                            @endforeach
-                        </select>
-                        @error('id_asalsurat')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Kategori Surat
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-tag input-icon"></i>
+                                <select name="id_kategori"
+                                    class="form-select @error('id_kategori') is-invalid @enderror"
+                                    required>
+                                    <option value="">Pilih Kategori</option>
+                                    @foreach($kategoris as $kategori)
+                                    <option value="{{ $kategori->id_kategori }}"
+                                        {{ old('id_kategori') == $kategori->id_kategori ? 'selected' : '' }}>
+                                        {{ $kategori->nama_kategori }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('id_kategori')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Asal Surat
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-building input-icon"></i>
+                                <select name="id_asalsurat"
+                                    class="form-select @error('id_asalsurat') is-invalid @enderror"
+                                    required>
+                                    <option value="">Pilih Asal Surat</option>
+                                    @foreach($asalSurats as $asal)
+                                    <option value="{{ $asal->id_asalsurat }}"
+                                        {{ old('id_asalsurat') == $asal->id_asalsurat ? 'selected' : '' }}>
+                                        {{ $asal->nama_asalsurat }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('id_asalsurat')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label class="form-label">
-                    Status
-                    <span class="required">*</span>
-                </label>
-                <select name="status"
-                    class="form-select form-select-modern @error('status') is-invalid @enderror"
-                    required>
-                    <option value="">-- Pilih Status --</option>
-                    <option value="1" {{ old('status') == '1' ? 'selected' : '' }}>Belum Disposisi</option>
-                    <option value="2" {{ old('status') == '2' ? 'selected' : '' }}>Sedang Proses</option>
-                    <option value="3" {{ old('status') == '3' ? 'selected' : '' }}>Selesai</option>
-                </select>
-                @error('status')
-                <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
+            {{-- Section: Status & Disposisi --}}
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <h2 class="section-title">Status & Disposisi</h2>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Status Surat
+                        <span class="required">*</span>
+                    </label>
+                    <div class="status-options">
+                        <div class="status-option pending">
+                            <input type="radio" name="status" value="1" id="status1"
+                                {{ old('status', '1') == '1' ? 'checked' : '' }} required>
+                            <label for="status1">
+                                <div class="status-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <span class="status-text">Belum Disposisi</span>
+                            </label>
+                        </div>
+                        <div class="status-option process">
+                            <input type="radio" name="status" value="2" id="status2"
+                                {{ old('status') == '2' ? 'checked' : '' }}>
+                            <label for="status2">
+                                <div class="status-icon">
+                                    <i class="fas fa-spinner"></i>
+                                </div>
+                                <span class="status-text">Sedang Proses</span>
+                            </label>
+                        </div>
+                        <div class="status-option done">
+                            <input type="radio" name="status" value="3" id="status3"
+                                {{ old('status') == '3' ? 'checked' : '' }}>
+                            <label for="status3">
+                                <div class="status-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <span class="status-text">Selesai</span>
+                            </label>
+                        </div>
+                    </div>
+                    @error('status')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Catatan Disposisi
+                    </label>
+                    <div class="input-with-icon textarea-icon">
+                        <i class="fas fa-sticky-note input-icon"></i>
+                        <textarea name="disposisi"
+                            class="form-control @error('disposisi') is-invalid @enderror"
+                            rows="3"
+                            placeholder="Catatan atau instruksi disposisi (opsional)">{{ old('disposisi') }}</textarea>
+                    </div>
+                    @error('disposisi')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <div class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Opsional - dapat diisi nanti saat update disposisi
+                    </div>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label class="form-label">Disposisi</label>
-                <textarea name="disposisi"
-                    class="form-control form-control-modern @error('disposisi') is-invalid @enderror"
-                    placeholder="Catatan disposisi (opsional)">{{ old('disposisi') }}</textarea>
-                @error('disposisi')
-                <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="form-footer">
-                <a href="{{ route('surat.index') }}" class="btn-cancel">
+            {{-- Form Actions --}}
+            <div class="form-actions">
+                <a href="{{ route('surat.index') }}" class="btn btn-secondary">
                     <i class="fas fa-times"></i>
                     Batal
                 </a>
-                <button type="submit" class="btn-submit">
+                <button type="submit" class="btn btn-primary" id="btnSubmit">
                     <i class="fas fa-save"></i>
-                    Simpan
+                    Simpan Surat
                 </button>
             </div>
         </form>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('formSurat');
+        const btnSubmit = document.getElementById('btnSubmit');
+
+        // Form submission with loading state
+        form.addEventListener('submit', function(e) {
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.classList.add('is-invalid');
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                return false;
+            }
+
+            // Show loading state
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        });
+
+        // Remove invalid class on input
+        document.querySelectorAll('.form-control, .form-select').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('is-invalid');
+                }
+            });
+        });
+    });
+</script>
+@endpush

@@ -12,8 +12,12 @@ class User extends Authenticatable
     protected $table = 'tbl_user';
     protected $primaryKey = 'id_user';
     public $timestamps = false;
-    public $incrementing = true;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
     protected $fillable = [
         'nama_user',
         'email',
@@ -23,16 +27,37 @@ class User extends Authenticatable
         'foto_user',
     ];
 
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
     protected $hidden = [
         'password',
+        'remember_token',
     ];
 
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
     protected $casts = [
+        'email_verified_at' => 'datetime',
         'level' => 'integer',
     ];
 
     /**
-     * Get the password for the user (untuk authentication)
+     * Relasi ke tabel marbout
+     * Satu user bisa jadi satu marbot (One to One)
+     */
+    public function marbout()
+    {
+        return $this->hasOne(Marbout::class, 'id_user', 'id_user');
+    }
+
+    /**
+     * Get the password for the user.
      */
     public function getAuthPassword()
     {
@@ -42,16 +67,27 @@ class User extends Authenticatable
     /**
      * Check if user is admin
      */
-    public function isAdmin(): bool
+    public function isAdmin()
     {
-        return $this->level === 1;
+        return $this->level == 1;
     }
 
     /**
      * Check if user is regular user
      */
-    public function isUser(): bool
+    public function isUser()
     {
-        return $this->level === 3;
+        return $this->level == 2;
+    }
+
+    /**
+     * Accessor untuk foto URL
+     */
+    public function getFotoUrlAttribute()
+    {
+        if ($this->foto_user && file_exists(public_path('uploads/users/' . $this->foto_user))) {
+            return asset('uploads/users/' . $this->foto_user);
+        }
+        return asset('images/default-avatar.png');
     }
 }
